@@ -38,7 +38,7 @@ between accuracy, speed, and cost.
 **Explicit model selection**: When higher accuracy or specific capabilities are needed,
 add the `--model` flag to the review command:
 - For security-critical reviews: `--model gpt-5.2-codex`
-- For fast feedback: `--model claude-3.5-sonnet`
+- For fast feedback: `--model claude-sonnet-4.6`
 
 **Model fallback**: If the specified model is unavailable (API error, rate limit, etc.),
 re-execute the review command WITHOUT the `--model` flag to fall back to the default model.
@@ -76,7 +76,7 @@ copilot -p "Review the current uncommitted git changes in this repository. Focus
 ```
 *(Optionally you can use the script `.agent/skills/automated-copilot-review/scripts/run_review.ps1` if available).*
 
-Wait maximum up to 60 seconds.
+Wait maximum up to 600 seconds (10 minutes).
 
 ### Step 4: Read Review Feedback
 Use your `view_file` tool to read the contents of `.agent/review_output.txt`.
@@ -139,7 +139,7 @@ Follow these actions when encountering errors during this skill:
 - **Git Repository Not Initialized**: (Detected by `git status` failing). Action: Skip skill and notify user "Gitリポジトリが必要です".
 - **Copilot CLI Not Installed**: (Detected by `copilot --version` failing). Action: Skip skill and notify user "Copilot CLIをインストールしてください".
 - **No Uncommitted Changes**: (Detected by `git diff --stat` returning empty). Action: Skip skill, proceed normally without notifying user.
-- **CLI Execution Timeout**: (Process > 60s). Action: Kill process, continue to Step 6, log warning "レビュータイムアウト".
+- **CLI Execution Timeout**: (Process > 600s). Action: Kill process, continue to Step 6, log warning "レビュータイムアウト".
 - **CLI Execution Error**: (Non-zero exit code). Action: Continue to Step 6, log warning "レビュー実行エラー".
 - **Empty Output File**: (File size 0). Action: Continue to Step 6, log warning "レビュー結果取得失敗".
 - **Output File Missing**: (`view_file` fails). Action: Continue to Step 6, log warning "出力ファイルなし".

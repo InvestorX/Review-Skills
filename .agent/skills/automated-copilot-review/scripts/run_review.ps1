@@ -21,8 +21,9 @@
 #>
 param(
     [string]$OutputPath = ".agent\review_output.txt",
-    [int]$TimeoutSeconds = 60,
-    [string]$ReviewPrompt = ""
+    [int]$TimeoutSeconds = 600,
+    [string]$ReviewPrompt = "",
+    [string]$Model = ""
 )
 
 # デフォルトプロンプト
@@ -77,12 +78,12 @@ $job = Start-Job -ScriptBlock {
     Set-Location -Path $WorkingDirectory
     $env:NO_COLOR = "1"
     if ($ModelStr) {
-        copilot -p $Prompt --yolo --model $ModelStr
+        copilot -p $Prompt --yolo --model $ModelStr 2>&1
     }
     else {
-        copilot -p $Prompt --yolo
+        copilot -p $Prompt --yolo 2>&1
     }
-} -ArgumentList $ReviewPrompt, $null, $cwd
+} -ArgumentList $ReviewPrompt, $Model, $cwd
 
 if ($job | Wait-Job -Timeout $TimeoutSeconds) {
     # 完了した場合、結果をファイルに保存

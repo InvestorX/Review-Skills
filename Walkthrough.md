@@ -41,3 +41,26 @@ Google Antigravity 上の中間レビュー疲労を解消するため、GitHub 
 |-------------|---------|
 | [detailed_design.md](file:///c:/Users/forex/Documents/Review-Skills/doc/detailed_design.md) | §3.3.4（モデル選択設計）追加、エラー一覧にモデル利用不可パターン追加、テストT-11/T-12追加 |
 | [task_list.md](file:///c:/Users/forex/Documents/Review-Skills/doc/task_list.md) | モデル選択関連タスク7件追加、総タスク40→47件、見積8→9日に更新 |
+
+### 2026-03-03: `claude-3.5-sonnet` の非推奨化に伴うモデル更新
+
+ユーザーからの「`claude-3.5-sonnet` はもう使えないため `claude-sonnet-4.6` を使用する」という指示を受け、コードおよびドキュメントの更新を実施した。
+
+**変更内容（追記）:**
+- 目的: 非推奨となったCopilot CLIモデルを最新のモデル名に更新
+- 更新方針: 各ドキュメントには履歴・追記の形で修正内容を記載（元の内容は保持）
+- 影響範囲:
+  - `SKILL.md`: デフォルトの高速フィードバック用モデルを `claude-sonnet-4.6` に変更（コードとして更新）
+  - `requirements.md`: 推奨モデルの名称を `claude-sonnet-4.6` に変更（追記による対応）
+  - `detailed_design.md`: モデル設定のテンプレート値を `claude-sonnet-4.6` に変更（追記による対応）
+
+### 2026-03-03: `run_review.ps1` タイムアウト時間の延長（60秒 → 600秒）
+
+Copilot CLI の処理が完了する前にタイムアウトしてしまう問題を防ぐため、タイムアウトの上限を 10 分に変更した。
+
+**変更内容（追記）:**
+- 目的: 実行時タイムアウトによるレビュー失敗を防ぐため（60秒では短いという指摘への対応）
+- 影響範囲:
+  - `scripts/run_review.ps1`: デフォルト長を `60` から `600` に変更。
+  - `SKILL.md`: エージェントへの待機指示を最大 `600 seconds (10 minutes)` に変更。
+  - `requirements.md` / `detailed_design.md`: 要件・設計に設定されていたタイムアウト上限値を 600 秒とする修正事項を追記。
