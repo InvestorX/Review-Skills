@@ -1,3 +1,23 @@
+/**
+ * Calculates sum of two numbers
+ * @param {number} a
+ * @param {number} b
+ * @return {number} sum
+ */
+function add(a, b) {
+    return a + b;
+}
+
+/**
+ * Calculates product of two numbers
+ * @param {number} a
+ * @param {number} b
+ * @return {number} product
+ */
+function multiply(a, b) {
+    return a * b;
+}
+
 const db = require('./db'); // Mock DB
 
 /**
@@ -10,4 +30,4 @@ function getUserByUsername(username) {
     return db.execute(query, [username]);
 }
 
-module.exports = { getUserByUsername };
+module.exports = { add, multiply, getUserByUsername };
