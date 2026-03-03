@@ -85,25 +85,27 @@ $job = Start-Job -ScriptBlock {
     }
 } -ArgumentList $ReviewPrompt, $Model, $cwd
 
-if ($job | Wait-Job -Timeout $TimeoutSeconds) {
-    # 完了した場合、結果をファイルに保存
-    $results = Receive-Job $job
-    $results | Out-File -FilePath $OutputPath -Encoding utf8
-    
-    # 子ジョブのエラー状態を確認
-    if ($job.JobStateInfo.State -eq 'Failed' -or $job.ChildJobs[0].JobStateInfo.State -eq 'Failed') {
-        "REVIEW_ERROR: Job execution failed" | Out-File -FilePath "$OutputPath" -Append -Encoding utf8
-        Remove-Job $job -Force -ErrorAction SilentlyContinue
-        exit 2
+try {
+    if ($job | Wait-Job -Timeout $TimeoutSeconds) {
+        # 完了した場合、結果をファイルに保存
+        $results = Receive-Job $job
+        $results | Out-File -FilePath $OutputPath -Encoding utf8
+        
+        # 子ジョブのエラー状態を確認
+        if ($job.JobStateInfo.State -eq 'Failed' -or ($job.ChildJobs.Count -gt 0 -and $job.ChildJobs[0].JobStateInfo.State -eq 'Failed')) {
+            "REVIEW_ERROR: Job execution failed" | Out-File -FilePath "$OutputPath" -Append -Encoding utf8
+            exit 2
+        }
     }
-    Remove-Job $job -Force -ErrorAction SilentlyContinue
+    else {
+        # タイムアウト
+        Stop-Job $job
+        "REVIEW_TIMEOUT: Process exceeded ${TimeoutSeconds}s limit" | Out-File -FilePath $OutputPath -Encoding utf8
+        exit 1
+    }
 }
-else {
-    # タイムアウト
-    Stop-Job $job
+finally {
     Remove-Job $job -Force -ErrorAction SilentlyContinue
-    "REVIEW_TIMEOUT: Process exceeded ${TimeoutSeconds}s limit" | Out-File -FilePath $OutputPath -Encoding utf8
-    exit 1
 }
 
 exit 0
