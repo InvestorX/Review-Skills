@@ -61,8 +61,7 @@ Execute the following prompt using the Copilot CLI.
 
 **macOS / Linux (Bash):**
 ```bash
-copilot --agent=code-review \
-  --prompt "Review the current uncommitted git changes in this repository. Focus exclusively on: 1) Security vulnerabilities (SQL injection, XSS, authentication bypasses, secrets exposure), 2) Critical logic bugs (null pointer dereferences, off-by-one errors, race conditions, infinite loops), 3) Performance degradations (N+1 queries, memory leaks, unnecessary O(n^2) operations), 4) Architectural anti-patterns that violate project conventions. Do NOT report style formatting, naming conventions, or minor suggestions. For each issue found, provide: severity (CRITICAL/HIGH/MEDIUM), file and line reference, and a clear explanation. If no critical or high issues are found, respond with exactly: NO_CRITICAL_ISSUES_FOUND" \
+copilot -p "Review the current uncommitted git changes in this repository. Focus exclusively on: 1) Security vulnerabilities (SQL injection, XSS, authentication bypasses, secrets exposure), 2) Critical logic bugs (null pointer dereferences, off-by-one errors, race conditions, infinite loops), 3) Performance degradations (N+1 queries, memory leaks, unnecessary O(n^2) operations), 4) Architectural anti-patterns that violate project conventions. Do NOT report style formatting, naming conventions, or minor suggestions. For each issue found, provide: severity (CRITICAL/HIGH/MEDIUM), file and line reference, and a clear explanation. If no critical or high issues are found, respond with exactly: NO_CRITICAL_ISSUES_FOUND" \
   --yolo \
   --model <REVIEW_MODEL> \
   > .agent/review_output.txt 2>&1
@@ -70,8 +69,7 @@ copilot --agent=code-review \
 
 **Windows (PowerShell):**
 ```powershell
-copilot --agent=code-review `
-  --prompt "Review the current uncommitted git changes in this repository. Focus exclusively on: 1) Security vulnerabilities (SQL injection, XSS, authentication bypasses, secrets exposure), 2) Critical logic bugs (null pointer dereferences, off-by-one errors, race conditions, infinite loops), 3) Performance degradations (N+1 queries, memory leaks, unnecessary O(n^2) operations), 4) Architectural anti-patterns that violate project conventions. Do NOT report style formatting, naming conventions, or minor suggestions. For each issue found, provide: severity (CRITICAL/HIGH/MEDIUM), file and line reference, and a clear explanation. If no critical or high issues are found, respond with exactly: NO_CRITICAL_ISSUES_FOUND" `
+copilot -p "Review the current uncommitted git changes in this repository. Focus exclusively on: 1) Security vulnerabilities (SQL injection, XSS, authentication bypasses, secrets exposure), 2) Critical logic bugs (null pointer dereferences, off-by-one errors, race conditions, infinite loops), 3) Performance degradations (N+1 queries, memory leaks, unnecessary O(n^2) operations), 4) Architectural anti-patterns that violate project conventions. Do NOT report style formatting, naming conventions, or minor suggestions. For each issue found, provide: severity (CRITICAL/HIGH/MEDIUM), file and line reference, and a clear explanation. If no critical or high issues are found, respond with exactly: NO_CRITICAL_ISSUES_FOUND" `
   --yolo `
   --model <REVIEW_MODEL> `
   | Out-File -FilePath .agent\review_output.txt -Encoding utf8

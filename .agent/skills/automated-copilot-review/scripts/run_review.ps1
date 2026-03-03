@@ -46,7 +46,8 @@ try {
         Write-Error "Not a git repository"
         exit 3
     }
-} catch {
+}
+catch {
     Write-Error "Git is not available"
     exit 3
 }
@@ -57,7 +58,8 @@ try {
         Write-Error "Copilot CLI is not available"
         exit 3
     }
-} catch {
+}
+catch {
     Write-Error "Copilot CLI is not installed"
     exit 3
 }
@@ -68,27 +70,39 @@ if ($outputDir -and -not (Test-Path $outputDir)) {
     New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 }
 
-# Copilot CLI 実行（タイムアウト付き）
-$process = Start-Process -FilePath "copilot" `
-    -ArgumentList "--agent=code-review", "--prompt", "`"$ReviewPrompt`"", "--yolo" `
-    -RedirectStandardOutput $OutputPath `
-    -RedirectStandardError "$OutputPath.err" `
-    -NoNewWindow `
-    -PassThru
+# Copilot CLI 実行（Jobを使用したタイムアウト制御）
+$cwd = (Get-Location).Path
+$job = Start-Job -ScriptBlock {
+    param($Prompt, $ModelStr, $WorkingDirectory)
+    Set-Location -Path $WorkingDirectory
+    $env:NO_COLOR = "1"
+    if ($ModelStr) {
+        copilot -p $Prompt --yolo --model $ModelStr
+    }
+    else {
+        copilot -p $Prompt --yolo
+    }
+} -ArgumentList $ReviewPrompt, $null, $cwd
 
-if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
-    $process.Kill()
+if ($job | Wait-Job -Timeout $TimeoutSeconds) {
+    # 完了した場合、結果をファイルに保存
+    $results = Receive-Job $job
+    $results | Out-File -FilePath $OutputPath -Encoding utf8
+    
+    # 子ジョブのエラー状態を確認
+    if ($job.JobStateInfo.State -eq 'Failed' -or $job.ChildJobs[0].JobStateInfo.State -eq 'Failed') {
+        "REVIEW_ERROR: Job execution failed" | Out-File -FilePath "$OutputPath" -Append -Encoding utf8
+        Remove-Job $job -Force -ErrorAction SilentlyContinue
+        exit 2
+    }
+    Remove-Job $job -Force -ErrorAction SilentlyContinue
+}
+else {
+    # タイムアウト
+    Stop-Job $job
+    Remove-Job $job -Force -ErrorAction SilentlyContinue
     "REVIEW_TIMEOUT: Process exceeded ${TimeoutSeconds}s limit" | Out-File -FilePath $OutputPath -Encoding utf8
     exit 1
 }
-
-if ($process.ExitCode -ne 0) {
-    $errContent = Get-Content "$OutputPath.err" -Raw -ErrorAction SilentlyContinue
-    "REVIEW_ERROR: Copilot CLI exited with code $($process.ExitCode)`n$errContent" | Out-File -FilePath $OutputPath -Encoding utf8
-    exit 2
-}
-
-# エラーファイルのクリーンアップ
-Remove-Item "$OutputPath.err" -ErrorAction SilentlyContinue
 
 exit 0
