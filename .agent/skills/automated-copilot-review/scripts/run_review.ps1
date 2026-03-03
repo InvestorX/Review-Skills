@@ -72,22 +72,24 @@ if ($outputDir -and -not (Test-Path $outputDir)) {
 }
 
 # Copilot CLI 実行（Jobを使用したタイムアウト制御）
+# stderr はメイン出力に混入させず、別ファイル（.err）に直接リダイレクトする
 $cwd = (Get-Location).Path
+$errPath = "$OutputPath.err"
 $job = Start-Job -ScriptBlock {
-    param($Prompt, $ModelStr, $WorkingDirectory)
+    param($Prompt, $ModelStr, $WorkingDirectory, $StderrPath)
     Set-Location -Path $WorkingDirectory
     $env:NO_COLOR = "1"
     if ($ModelStr) {
-        copilot -p $Prompt --yolo --model $ModelStr 2>&1
+        copilot -p $Prompt --yolo --model $ModelStr 2>$StderrPath
     }
     else {
-        copilot -p $Prompt --yolo 2>&1
+        copilot -p $Prompt --yolo 2>$StderrPath
     }
-} -ArgumentList $ReviewPrompt, $Model, $cwd
+} -ArgumentList $ReviewPrompt, $Model, $cwd, $errPath
 
 try {
     if ($job | Wait-Job -Timeout $TimeoutSeconds) {
-        # 完了した場合、結果をファイルに保存
+        # 完了した場合、stdout のみをメイン出力ファイルに保存
         $results = Receive-Job $job
         $results | Out-File -FilePath $OutputPath -Encoding utf8
         

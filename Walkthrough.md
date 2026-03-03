@@ -83,3 +83,15 @@ Copilot CLI の処理が完了する前にタイムアウトしてしまう問�
 4. **ドキュメントの最終整備**
    - `task_list.md`: 全フェーズ完了としてチェック
    - `README.md`: 使用手順、セットアップを記載し新規作成
+
+### 2026-03-03: `run_review.ps1` stderr ノイズ除去
+
+レビュー出力ファイルに PowerShell の `ErrorRecord`（`NativeCommandError`）が混入していた問題を修正。
+
+**原因**: ScriptBlock 内で `2>&1` により stderr（Copilot CLI の使用統計情報等）が stdout にマージされ、PowerShell が `ErrorRecord` オブジェクトとして出力ファイルに書き込んでいた。
+
+**修正内容（追記）:**
+- `2>&1` → `2>$StderrPath`：stderr を `.err` ファイルに直接リダイレクト
+- `Receive-Job` は stdout のみを受け取り、メイン出力に書き出す
+- 診断用の stderr は `.agent/review_output.txt.err` に保存
+- **Copilot CLI 自動レビューを 3 回実施**：初回は ErrorRecord フィルタ方式→「エラーが不可視になる」と指摘され .err ファイル保存方式に改修→「`ErrorRecord` 判定がそもそも効かない」と指摘され、ScriptBlock 内で `2>` による直接リダイレクト方式に根本改修

@@ -527,3 +527,14 @@ Copilot CLI は以下の順序でコンテキストファイルを検索する�
 - **§3.3.3 タイムアウト制御 / §7 エラーハンドリング / §4.1 `run_review.ps1`**:
   - 変更前: コマンド実行のタイムアウト 60秒
   - 変更後: コマンド実行のタイムアウトを 600秒（10分） に設定（`60` → `600`）
+
+---
+
+## 2026-03-03: 追記・改訂（stderr ノイズ除去設計）
+
+`run_review.ps1` の ScriptBlock 内で使用していた `2>&1` による stderr マージが、PowerShell の `ErrorRecord` として出力ファイルに混入する問題に対処。
+
+**更新対象:**
+- **§4.1 `run_review.ps1` の ScriptBlock**:
+  - 変更前: `copilot ... 2>&1` で stderr を stdout にマージ
+  - 変更後: `copilot ... 2>$StderrPath` で stderr を `.agent/review_output.txt.err` に直接リダイレクト。`Receive-Job` は stdout のみを受け取る
