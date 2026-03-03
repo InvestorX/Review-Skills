@@ -95,3 +95,14 @@ Copilot CLI の処理が完了する前にタイムアウトしてしまう問�
 - `Receive-Job` は stdout のみを受け取り、メイン出力に書き出す
 - 診断用の stderr は `.agent/review_output.txt.err` に保存
 - **Copilot CLI 自動レビューを 3 回実施**：初回は ErrorRecord フィルタ方式→「エラーが不可視になる」と指摘され .err ファイル保存方式に改修→「`ErrorRecord` 判定がそもそも効かない」と指摘され、ScriptBlock 内で `2>` による直接リダイレクト方式に根本改修
+
+### 2026-03-03: `run_review.ps1` Unicode 文字化け修正
+
+レビュー出力に含まれる Unicode 文字（●、└ など）が `笳・`、`笏・`、`窃・` などに文字化けしていた問題を修正。
+
+**原因**: PowerShell Job 内での外部コマンド出力が CP932（Shift_JIS）で処理され、UTF-8 の Unicode 文字が化けていた。
+
+**修正内容（追記）:**
+- ScriptBlock 内に `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` と `$OutputEncoding = [System.Text.Encoding]::UTF8` を追加
+- 修正前: `笳・Code-review`、`笏・7 lines...`
+- 修正後: `● Code-review`、`└ 26 lines read`

@@ -79,6 +79,9 @@ $job = Start-Job -ScriptBlock {
     param($Prompt, $ModelStr, $WorkingDirectory, $StderrPath)
     Set-Location -Path $WorkingDirectory
     $env:NO_COLOR = "1"
+    # 外部コマンド（copilot）のUnicode出力を正しくキャプチャするためUTF-8に設定
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $OutputEncoding = [System.Text.Encoding]::UTF8
     if ($ModelStr) {
         copilot -p $Prompt --yolo --model $ModelStr 2>$StderrPath
     }

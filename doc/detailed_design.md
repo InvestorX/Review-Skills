@@ -538,3 +538,7 @@ Copilot CLI は以下の順序でコンテキストファイルを検索する�
 - **§4.1 `run_review.ps1` の ScriptBlock**:
   - 変更前: `copilot ... 2>&1` で stderr を stdout にマージ
   - 変更後: `copilot ... 2>$StderrPath` で stderr を `.agent/review_output.txt.err` に直接リダイレクト。`Receive-Job` は stdout のみを受け取る
+
+- **§4.1 `run_review.ps1` の ScriptBlock 内エンコーディング**:
+  - 変更前: デフォルトのコンソールエンコーディング（CP932）により Unicode 文字が化ける
+  - 変更後: `[Console]::OutputEncoding` と `$OutputEncoding` を UTF-8 に設定し、外部コマンド出力を正しくキャプチャ
