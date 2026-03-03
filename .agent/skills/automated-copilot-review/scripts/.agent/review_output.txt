@@ -1,0 +1,48 @@
+﻿笳・Code-review: Review git changes
+  笳・Check recent commits diff
+    $ cd C:\Users\forex\Documents\Review-Skills; git --no-pager diff HEAD~3..HEAD
+    笏・49 lines...
+  笳・Read run_review.ps1 lines 80-115
+    笏・32 lines read
+
+## Critical Issue Found
+
+**File:** `run_review.ps1` (lines 97, 104)
+
+**`exit` bypasses `finally` block 窶・resource leak**
+
+In PowerShell, `exit` terminates the script immediately and skips `finally` blocks. The cleanup code (`Remove-Job`) in the `finally` block only runs on the success path (exit 0). On failure (exit 2) and timeout (exit 1), the background job is **never removed**, causing PowerShell jobs to accumulate and leak memory.
+
+**Fix:** Use an exit code variable, move `exit` outside the `try/finally`:
+
+```powershell
+$exitCode = 0
+try {
+    if ($job | Wait-Job -Timeout $TimeoutSeconds) {
+        # ... existing logic ...
+        if (<failure condition>) { $exitCode = 2 }
+    } else {
+        Stop-Job $job
+        # ... write timeout output ...
+        $exitCode = 1
+    }
+} finally {
+    Remove-Job $job -Force -ErrorAction SilentlyContinue
+}
+exit $exitCode
+```
+
+copilot : 
+発生場所 行:9 文字:9
++         copilot -p $Prompt --yolo 2>&1
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Total usage est:        1 Premium request
+API time spent:         52s
+Total session time:     1m 2s
+Total code changes:     +0 -0
+Breakdown by AI model:
+ claude-sonnet-4.6       38.7k in, 521 out, 30.4k cached (Est. 1 Premium request)
+ claude-sonnet-4.5       148.4k in, 1.8k out, 139.1k cached (Est. 0 Premium requests)
